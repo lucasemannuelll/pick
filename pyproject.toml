@@ -1,7 +1,14 @@
 [project]
 name = "pick"
 version = "0.1.0"
-description = "Add your description here"
+description = "Pick a bookmarked command and insert it at the readline cursor"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = []
+
+[project.scripts]
+pck = "pick.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
