@@ -1,3 +1,5 @@
+"""Load and validate the curated commands file."""
+
 import json
 from pathlib import Path
 
