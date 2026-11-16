@@ -33,12 +33,14 @@ bindkey '^[p' pck-insert
 {END_MARKER}
 """
 
+class SetupError(Exception):
+    """Raised when shell integration cannot be installed."""
+
 def shell_name():
     return Path(os.environ.get("SHELL", "")).name
 
 def rc_file(shell):
     home = Path.home()
-
     return {
         "bash": home / ".bashrc",
         "zsh": home / ".zshrc",
@@ -66,8 +68,8 @@ def install_setup():
     shell = shell_name()
 
     if shell not in ("bash", "zsh"):
-        raise SystemExit(
-            f"pck: --install not supported for shell {shell!r}; "
+        raise SetupError(
+            f"--install not supported for shell {shell!r}; "
             "run `pck --setup` and install manually"
         )
 

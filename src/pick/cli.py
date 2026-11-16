@@ -36,11 +36,15 @@ def main(argv):
         return 0
     
     if args.setup:
-        if args.install:
-            setup.install_setup()
-        else:
-            setup.print_setup()
-        return
+        try:
+            if args.install:
+                setup.install_setup()
+            else:
+                setup.print_setup()
+        except setup.SetupError as e:
+            print(f"pck: {e}", file=sys.stderr)
+            return 1
+        return 0
     
     try:
         entries = data.load_commands(args.file)
@@ -74,5 +78,8 @@ def main(argv):
         
     return 0
 
+def cli():
+    sys.exit(main(sys.argv[1:]))
+
 if __name__ == "__main__":
-    sys.exit(main())
+    cli()
