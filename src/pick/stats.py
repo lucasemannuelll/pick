@@ -1,3 +1,5 @@
+"""Run-count bookkeeping. Only this module mutates stats.json."""
+
 import json
 import os
 from pathlib import Path
