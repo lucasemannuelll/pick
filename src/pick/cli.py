@@ -7,12 +7,12 @@ from . import data, fzf, output, setup, stats
 def build_parser():
     p = argparse.ArgumentParser(prog="pck", description="place a bookmarked cmd at cursor")
     
-    p.add_command("--print", action="store_true", help="print selected command on stdout")
-    p.add_command("--create", action="store_true", help="create empty commands.json")
-    p.add_command("--setup", action="store_true", help="print shell snippet")
-    p.add_command("--install", action="store_true", help="append shell script")
-    p.add_command("--file", type=Path, default=data.DEFAULT_CONFIG, help=f"command file: {data.DEFAULT_CONFIG}")
-    p.add_command("--stats-file", type=Path, default=stats.DEFAULT_STATS, help=f"stats file: {stats.DEFAULT_STATS}")
+    p.add_argument("--print", action="store_true", help="print selected command on stdout")
+    p.add_argument("--create", action="store_true", help="create empty commands.json")
+    p.add_argument("--setup", action="store_true", help="print shell snippet")
+    p.add_argument("--install", action="store_true", help="append shell script")
+    p.add_argument("--file", type=Path, default=data.DEFAULT_CONFIG, help=f"command file: {data.DEFAULT_CONFIG}")
+    p.add_argument("--stats-file", type=Path, default=stats.DEFAULT_STATS, help=f"stats file: {stats.DEFAULT_STATS}")
     
     return p
 

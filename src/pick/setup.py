@@ -1,6 +1,7 @@
 """Shell integration: snippet generation and optional install."""
 
 import os
+import sys
 from pathlib import Path
 
 MARKER = "# >>> pick >>>"
@@ -35,10 +36,9 @@ bindkey '^[p' pck-insert
 def shell_name():
     return Path(os.environ.get("SHELL", "")).name
 
-
 def rc_file(shell):
     home = Path.home()
-    
+
     return {
         "bash": home / ".bashrc",
         "zsh": home / ".zshrc",
@@ -49,7 +49,7 @@ def snippet_for(shell):
 
 def print_setup():
     shell = shell_name()
-    if shell not in ('bash', 'zsh'):
+    if shell not in ("bash", "zsh"):
         print(
             f"pck: no auto-install for shell {shell!r}.\n"
             "bash users: append the snippet below to ~/.bashrc\n"
@@ -73,12 +73,12 @@ def install_setup():
 
     rc = rc_file(shell)
     existing = rc.read_text(encoding="utf-8") if rc.exists() else ""
-    
+
     if MARKER in existing:
-        print(f"pck: already installed in {rc}", file=__import__("sys").stderr)
+        print(f"pck: already installed in {rc}", file=sys.stderr)
         return
 
     with rc.open("a", encoding="utf-8") as f:
         f.write("\n" + snippet_for(shell))
 
-    print(f"pck: installed in {rc}", file=__import__("sys").stderr)
+    print(f"pck: installed in {rc}", file=sys.stderr)

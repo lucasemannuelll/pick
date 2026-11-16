@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-DEFAULT_STATS = Path.home()
+DEFAULT_STATS = Path.home() / ".config" / "pick" / "stats.json"
 
 
 def load_stats(path):

@@ -15,7 +15,7 @@ def load_commands(path):
     if not path.exists():
         raise DataError(
             f"file not found: {path}\n"
-            "hint: run 'pck --create to create it'"
+            "hint: run 'pck --create' to create it"
         )
 
     try:
