@@ -11,7 +11,7 @@ class DataError(Exception):
     """Raised when the commands file is missing or malformed."""
 
 
-def load_commands(path: Path) -> list[dict]:
+def load_commands(path):
     if not path.exists():
         raise DataError(
             f"file not found: {path}\n"
@@ -52,7 +52,7 @@ def load_commands(path: Path) -> list[dict]:
     return entries
 
 
-def create_empty(path: Path) -> None:
+def create_empty(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         raise DataError(f"file already exists: {path}")

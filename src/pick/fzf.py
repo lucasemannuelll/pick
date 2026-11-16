@@ -21,7 +21,7 @@ class FzfError(Exception):
     pass
 
 
-def format_tags(tags: list[str]) -> str:
+def format_tags(tags):
     if not tags:
         return ""
 
@@ -33,7 +33,7 @@ def format_tags(tags: list[str]) -> str:
 
     return f"[{inner}]"
 
-def build_lines(entries: list[dict]) -> str:
+def build_lines(entries):
     out = []
     for e in entries:
         tags = format_tags(e.get("tags", []))
