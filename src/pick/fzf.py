@@ -8,38 +8,13 @@ FZF_ARGS = [
     "--layout=reverse",
     "--border",
     "--prompt= » ",
-    "--delimiter=\t",
-    "--with-nth=2,1",
-    "--nth=1",
-    "--accept-nth=1",
 ]
-
-MAX_TAGS = 3
-
 
 class FzfError(Exception):
     pass
 
-
-def format_tags(tags):
-    if not tags:
-        return ""
-
-    shown = sorted(tags)[:MAX_TAGS]
-    inner = ",".join(shown)
-
-    if len(tags) > MAX_TAGS:
-        inner += ",…"
-
-    return f"[{inner}]"
-
 def build_lines(entries):
-    out = []
-    for e in entries:
-        tags = format_tags(e.get("tags", []))
-        out.append(f"{e['command']}\t{tags}")
-
-    return "\n".join(out)
+    return "\n".join(e["command"] for e in entries)
 
 def select(entries):
     try:
