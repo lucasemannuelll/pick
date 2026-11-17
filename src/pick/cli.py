@@ -7,7 +7,6 @@ from . import data, fzf, output, setup, stats
 def build_parser():
     p = argparse.ArgumentParser(prog="pck", description="place a bookmarked cmd at cursor")
     
-    p.add_argument("--print", action="store_true", help="print selected command on stdout")
     p.add_argument("--create", action="store_true", help="create empty commands.json")
     p.add_argument("--setup", action="store_true", help="print shell snippet")
     p.add_argument("--install", action="store_true", help="append shell script")
@@ -69,7 +68,7 @@ def main(argv):
     if picked is None:
         return 0
     
-    output.emit_command(args.stats_file, picked["command"])
+    output.emit_command(picked["command"])
     
     try:
         stats.increment(args.stats_file, picked["command"])
