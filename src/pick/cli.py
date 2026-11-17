@@ -26,7 +26,7 @@ def _err(msg):
 
 def _handle_create(args):
     try:
-        data.create_empty(args.file)
+        data.create_empty(data.DEFAULT_CONFIG)
     except data.DataError as e:
         _err(e)
         return 1
@@ -47,10 +47,10 @@ def _handle_setup(args):
 
 
 def _load_and_order(args):
-    entries = data.load_commands(args.file)
+    entries = data.load_commands(data.DEFAULT_CONFIG)
     if not entries:
         raise data.DataError("no commands in file")
-    stats_map = stats.load_stats(args.stats_file)
+    stats_map = stats.load_stats(stats.DEFAULT_STATS)
     return sorted(entries, key=lambda e: _sort_key(e, stats_map), reverse=True)
 
 
@@ -73,7 +73,7 @@ def _handle_select(args):
     output.emit_command(picked["command"])
 
     try:
-        stats.increment(args.stats_file, picked["command"])
+        stats.increment(stats.DEFAULT_STATS, picked["command"])
     except OSError as e:
         print(f"pck: warning: stats not saved: {e}", file=sys.stderr)
 
