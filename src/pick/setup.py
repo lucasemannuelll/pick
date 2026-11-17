@@ -33,11 +33,14 @@ bindkey '^[p' pck-insert
 {END_MARKER}
 """
 
+
 class SetupError(Exception):
     """Raised when shell integration cannot be installed."""
 
+
 def shell_name():
     return Path(os.environ.get("SHELL", "")).name
+
 
 def rc_file(shell):
     home = Path.home()
@@ -46,8 +49,10 @@ def rc_file(shell):
         "zsh": home / ".zshrc",
     }[shell]
 
+
 def snippet_for(shell):
     return {"bash": BASH_SNIPPET, "zsh": ZSH_SNIPPET}[shell]
+
 
 def print_setup():
     shell = shell_name()
@@ -63,6 +68,7 @@ def print_setup():
     print(f"# append to {rc}")
     print()
     print(snippet_for(shell))
+
 
 def install_setup():
     shell = shell_name()

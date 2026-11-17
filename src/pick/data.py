@@ -14,8 +14,7 @@ class DataError(Exception):
 def load_commands(path):
     if not path.exists():
         raise DataError(
-            f"file not found: {path}\n"
-            "hint: run 'pck --create' to create it"
+            f"file not found: {path}\nhint: run 'pck --create' to create it"
         )
 
     try:
@@ -42,9 +41,7 @@ def load_commands(path):
 
         seen.add(cmd)
         tags = entry.get("tags", [])
-        if not isinstance(tags, list) or not all(
-            isinstance(t, str) for t in tags
-        ):
+        if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
             raise DataError(f"{path}: entry {i} 'tags' must be a list of strings")
 
         entry["tags"] = tags

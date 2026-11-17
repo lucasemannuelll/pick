@@ -10,11 +10,14 @@ FZF_ARGS = [
     "--prompt= » ",
 ]
 
+
 class FzfError(Exception):
     pass
 
+
 def build_lines(entries):
     return "\n".join(e["command"] for e in entries)
+
 
 def select(entries):
     try:
