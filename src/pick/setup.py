@@ -2,44 +2,45 @@
 
 import os
 import sys
+import shutil
+from importlib.resources import files
 from pathlib import Path
 
 MARKER = "# >>> pick >>>"
 END_MARKER = "# <<< pick <<<"
 
-BASH_SNIPPET = f"""
-{MARKER}
-pck_insert() {{
-    local cmd
-    cmd="$(pck)" || return
-    [[ -z "$cmd" ]] && return
-    READLINE_LINE="${{READLINE_LINE:0:READLINE_POINT}}${{cmd}}${{READLINE_LINE:READLINE_POINT}}"
-    READLINE_POINT=$((READLINE_POINT + ${{#cmd}}))
-}}
-bind -x '"\\ep": pck_insert'
-{END_MARKER}
-"""
-
-ZSH_SNIPPET = f"""{MARKER}
-pck_insert() {{
-    local cmd
-    cmd="$(pck)" || return
-    [[ -z "$cmd" ]] && return
-    LBUFFER="${{LBUFFER}}${{cmd}}"
-}}
-pck-insert() {{ pck_insert; }}
-zle -N pck-insert
-bindkey '^[p' pck-insert
-{END_MARKER}
-"""
-
-
 class SetupError(Exception):
     """Raised when shell integration cannot be installed."""
 
 
+def _ext_path(shell):
+    return {"bash": "sh", "zsh": "zsh", "fish": "fish", "powershell": "ps1"}[shell]
+
+
+def _snippet_path(shell):
+    return files("pick.snippets") / f"{shell}.{_ext_path(shell)}"
+
+
+def snippet_for(shell):
+    return _snippet_path(shell).read_text(encoding="utf-8")
+
+
 def shell_name():
-    return Path(os.environ.get("SHELL", "")).name
+    shell = Path(os.environ.get("SHELL", "")).name()
+    if shell:
+        return shell
+
+    if os.environ.get("PSModulePath"):
+        return "powershell"
+
+    return "unknown"
+
+
+def _powershell_profile():
+    if shutil.which("pwsh"):
+        return Path.home() / "Documents" / "PowerShell" / "Microsoft.PowerShell_profile.ps1"
+
+    return Path.home() / "Documents" / "WindowsPowerShell" / "Microsoft.PowerShell_profile.ps1"
 
 
 def rc_file(shell):
@@ -47,25 +48,26 @@ def rc_file(shell):
     return {
         "bash": home / ".bashrc",
         "zsh": home / ".zshrc",
+        "fish": home / ".config" / "fish" / "config.fish",
+        "powershell": _powershell_profile(),
     }[shell]
 
 
-def snippet_for(shell):
-    return {"bash": BASH_SNIPPET, "zsh": ZSH_SNIPPET}[shell]
+SUPPORTED = {"bash", "zsh", "fish", "powershell"}
 
 
 def print_setup():
     shell = shell_name()
-    if shell not in ("bash", "zsh"):
+    if shell not in SUPPORTED:
         print(
             f"pck: no auto-install for shell {shell!r}.\n"
-            "bash users: append the snippet below to ~/.bashrc\n"
-            "zsh users:  append the snippet below to ~/.zshrc\n",
+            "Supported shells: bash, zsh, fish, powershell.\n"
+            "Append the bash snippet below to your shell's rc file, or run\n"
+            "`pck --setup` from a supported shell.\n",
         )
-        print(BASH_SNIPPET)
+        print(snippet_for("bash"))
         return
-    rc = rc_file(shell)
-    print(f"# append to {rc}")
+    print(f"# append to {rc_file(shell)}")
     print()
     print(snippet_for(shell))
 
@@ -73,7 +75,7 @@ def print_setup():
 def install_setup():
     shell = shell_name()
 
-    if shell not in ("bash", "zsh"):
+    if shell not in SUPPORTED:
         raise SetupError(
             f"--install not supported for shell {shell!r}; "
             "run `pck --setup` and install manually"
