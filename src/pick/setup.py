@@ -1,13 +1,14 @@
 """Shell integration: snippet generation and optional install."""
 
 import os
-import sys
 import shutil
+import sys
 from importlib.resources import files
 from pathlib import Path
 
 MARKER = "# >>> pick >>>"
 END_MARKER = "# <<< pick <<<"
+
 
 class SetupError(Exception):
     """Raised when shell integration cannot be installed."""
@@ -38,9 +39,19 @@ def shell_name():
 
 def _powershell_profile():
     if shutil.which("pwsh"):
-        return Path.home() / "Documents" / "PowerShell" / "Microsoft.PowerShell_profile.ps1"
+        return (
+            Path.home()
+            / "Documents"
+            / "PowerShell"
+            / "Microsoft.PowerShell_profile.ps1"
+        )
 
-    return Path.home() / "Documents" / "WindowsPowerShell" / "Microsoft.PowerShell_profile.ps1"
+    return (
+        Path.home()
+        / "Documents"
+        / "WindowsPowerShell"
+        / "Microsoft.PowerShell_profile.ps1"
+    )
 
 
 def rc_file(shell):
