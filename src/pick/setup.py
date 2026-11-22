@@ -15,7 +15,12 @@ class SetupError(Exception):
 
 
 def _ext_path(shell):
-    return {"bash": "sh", "zsh": "zsh", "fish": "fish", "powershell": "ps1"}[shell]
+    return {
+        "bash": "sh",
+        "zsh": "zsh",
+        "fish": "fish",
+        "powershell": "ps1"
+    }[shell]
 
 
 def _snippet_path(shell):
