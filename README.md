@@ -16,9 +16,7 @@ O `pick` abre um menu do [fzf](https://github.com/junegunn/fzf) com comandos org
 ## Requisitos
 
 - [`fzf`](https://github.com/junegunn/fzf) no seu `PATH`
-- `bash` ou `zsh` (para a integração com o shell)
-
-> O `pyproject.toml` exige Python 3.14 (`requires-python = ">=3.14"`). Se o `pip` do seu sistema estiver ligado a um interpretador mais antigo, use `python3.14 -m pip ...` explicitamente (veja abaixo).
+- `bash`, `zsh`, `fish` ou `powershell` (para a integração com o shell)
 
 ## Instalação
 
