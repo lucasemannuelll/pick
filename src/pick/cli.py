@@ -9,15 +9,11 @@ def build_parser():
         prog="pck", description="place a bookmarked cmd at cursor"
     )
 
-    p.add_argument(
-        "--create", action="store_true", help="create empty commands.json"
-    )
+    p.add_argument("--create", action="store_true", help="create empty commands.json")
 
     p.add_argument("--setup", action="store_true", help="print shell snippet")
 
-    p.add_argument(
-        "--install", action="store_true", help="append shell script"
-    )
+    p.add_argument("--install", action="store_true", help="append shell script")
 
     return p
 
@@ -36,7 +32,7 @@ def _handle_create(args):
     except data.DataError as e:
         _err(e)
         return 1
-    print(args.file, file=sys.stderr)
+    print(data.DEFAULT_CONFIG, file=sys.stderr)
     return 0
 
 
@@ -79,9 +75,7 @@ def _handle_select(args):
     output.emit_command(picked["command"])
 
     try:
-        stats.increment(
-            stats.DEFAULT_STATS, picked["command"], picked.get("tags", [])
-        )
+        stats.increment(stats.DEFAULT_STATS, picked["command"], picked.get("tags", []))
     except OSError as e:
         print(f"pck: warning: stats not saved: {e}", file=sys.stderr)
 

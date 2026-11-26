@@ -15,15 +15,18 @@ A tiny CLI that bookmarks your most-used shell commands and drops the one you pi
 
 ## Requirements
 
-- Python **3.14+**
 - [`fzf`](https://github.com/junegunn/fzf) on your `PATH`
 - `bash` or `zsh` (for the shell integration)
 
+> Python 3.14 is required by `pyproject.toml` (`requires-python = ">=3.14"`). If your system `pip` is tied to an older interpreter, use `python3.14 -m pip ...` explicitly (see below).
+
 ## Installation
 
-This project is managed with [uv](https://docs.astral.sh/uv/). Install `uv` first if you don't already have it.
+This project can be installed with [uv](https://docs.astral.sh/uv/), `pip`, or `pipx`. Pick whichever fits your workflow.
 
-Then, from a checkout of the repository:
+### With uv (recommended by the project)
+
+Install `uv` first if you don't already have it. Then, from a checkout of the repository:
 
 ```sh
 uv sync
@@ -34,6 +37,40 @@ This installs the `pck` entry point into your uv-managed environment. To make it
 
 ```sh
 uv tool install .
+```
+
+`uv tool install` puts the `pck` executable in `~/.local/bin` (by default). Make sure that directory is on your `PATH`:
+
+```sh
+# add to ~/.bashrc or ~/.zshrc
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### With pip
+
+From a checkout of the repository:
+
+```sh
+# user install (no root, no venv) — installs into ~/.local/bin
+python -m pip install --user .
+
+# or into the active virtualenv
+python -m pip install .
+```
+
+`pip install --user` places `pck` in `~/.local/bin`. If `pck` isn't found afterwards, add that directory to your `PATH`:
+
+```sh
+# add to ~/.bashrc or ~/.zshrc
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### With pipx
+
+[pipx](https://pipx.pypa.io/) installs CLI tools into isolated environments and exposes them on your `PATH` (also via `~/.local/bin`):
+
+```sh
+pipx install .
 ```
 
 ## Setup
@@ -72,15 +109,15 @@ Print the snippet for your shell and append it manually:
 pck --setup
 ```
 
-Or let `pick` append it to your `~/.bashrc` / `~/.zshrc` automatically:
+Or let `pick` append it to your rc file automatically:
 
 ```sh
 pck --setup --install
 ```
 
-The integration binds the picker to **`Alt+P`** (`\ep` in bash, `^[p` in zsh), which opens `fzf` and inserts your selection at the cursor.
+Auto-install is supported for `bash`, `zsh`, `fish`, and `powershell`. For other shells, `pck --setup` prints the bash snippet to adapt manually.
 
-> Auto-install is supported only for `bash` and `zsh`. Other shells will get a printed snippet to adapt.
+The integration binds the picker to **`Alt+P`** (`\ep` in bash, `^[p` in zsh), which opens `fzf` and inserts your selection at the cursor.
 
 ## Usage
 
@@ -96,26 +133,21 @@ Pick a command, and it appears inline:
 $ git rebase -i HEAD~3
 ```
 
-You can also drive the picker directly:
+You can also drive the picker directly. Running `pck` with no flags opens the picker and prints the selected command to stdout (this is what the shell integration uses under the hood):
 
 ```sh
-# Print the selected command to stdout (used by the shell integration)
-pck --print
-
-# Use an alternate commands file
-pck --print --file ./my-commands.json
+# Open the picker and print the selection to stdout
+pck
 ```
 
 ### Commands
 
-| Flag                | Description                                                         |
-| ------------------- | ------------------------------------------------------------------- |
-| `--print`           | Open the picker and print the selected command to stdout            |
-| `--create`          | Create an empty `commands.json` (errors if it already exists)       |
-| `--setup`           | Print the shell integration snippet                                 |
-| `--install`         | With `--setup`, append the snippet to your rc file                  |
-| `--file PATH`       | Path to the commands file (default: `~/.config/pick/commands.json`) |
-| `--stats-file PATH` | Path to the stats file (default: `~/.config/pick/stats.json`)       |
+| Flag        | Description                                                   |
+| ----------- | ------------------------------------------------------------- |
+| *(none)*    | Open the picker and print the selected command to stdout      |
+| `--create`  | Create an empty `commands.json` (errors if it already exists) |
+| `--setup`   | Print the shell integration snippet                           |
+| `--install` | With `--setup`, append the snippet to your rc file            |
 
 ## How it works
 
@@ -125,7 +157,7 @@ pck --print --file ./my-commands.json
 - **`stats.py`** tracks a per-command `run_count` in `stats.json`, written atomically via a temp file
 - **`fzf.py`** formats entries and shells out to `fzf`, returning the chosen command
 - **`output.py`** writes the selected command to stdout, which the shell integration splices into the readline buffer
-- **`setup.py`** generates and optionally installs the bash/zsh snippets
+- **`setup.py`** generates and optionally installs the bash/zsh/fish/powershell snippets
 - **`cli.py`** ties it all together behind the `pck` entry point
 
 Commands are sorted by usage count before being handed to `fzf`, so muscle-memory favorites stay near the top.
@@ -136,8 +168,6 @@ Commands are sorted by usage count before being handed to `fzf`, so muscle-memor
 | ------------------------------ | ------------------------ |
 | `~/.config/pick/commands.json` | Your curated commands    |
 | `~/.config/pick/stats.json`    | Per-command usage counts |
-
-Both paths can be overridden with `--file` and `--stats-file`.
 
 ## Development
 
