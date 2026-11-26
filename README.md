@@ -1,93 +1,93 @@
 ## pick
 
-A tiny CLI that bookmarks your most-used shell commands and drops the one you pick right at your readline cursor — no copying, no pasting, no retyping.
+Uma CLI minúscula que guarda seus comandos de shell mais usados e insere o que você escolher direto no cursor do readline. Sem copiar, sem colar, sem redigitar.
 
-`pick` opens an [fzf](https://github.com/junegunn/fzf) menu of curated commands stored in a JSON file, ordered by how often you've used each one. Selecting an entry inserts it directly into your current prompt, so you can edit it and hit enter.
+O `pick` abre um menu do [fzf](https://github.com/junegunn/fzf) com comandos organizados num arquivo JSON, ordenados pela frequência de uso. Ao escolher uma entrada, ela é inserida direto no seu prompt atual, então você pode editá-la e apertar enter.
 
-## Features
+## Recursos
 
-- **Fuzzy selection** of bookmarked commands via `fzf`
-- **Usage-ranked ordering** — commands you pick most often float to the top
-- **Inline insertion** at the readline cursor for `bash` and `zsh`
-- **Minimal, editable storage** — a plain `commands.json` you own
-- **Atomic stats writes** so a crash never corrupts your usage data
-- **Zero runtime dependencies** beyond `fzf` itself
+- **Seleção fuzzy** dos comandos guardados, via `fzf`
+- **Ordenação por uso**: os comandos que você escolhe mais vezes vão subindo para o topo
+- **Inserção inline** no cursor do readline para `bash` e `zsh`
+- **Armazenamento mínimo e editável**: um `commands.json` simples que é seu
+- **Gravação atômica das estatísticas**, para que uma queda nunca corrompa seus dados de uso
+- **Zero dependências de runtime** além do próprio `fzf`
 
-## Requirements
+## Requisitos
 
-- [`fzf`](https://github.com/junegunn/fzf) on your `PATH`
-- `bash` or `zsh` (for the shell integration)
+- [`fzf`](https://github.com/junegunn/fzf) no seu `PATH`
+- `bash` ou `zsh` (para a integração com o shell)
 
-> Python 3.14 is required by `pyproject.toml` (`requires-python = ">=3.14"`). If your system `pip` is tied to an older interpreter, use `python3.14 -m pip ...` explicitly (see below).
+> O `pyproject.toml` exige Python 3.14 (`requires-python = ">=3.14"`). Se o `pip` do seu sistema estiver ligado a um interpretador mais antigo, use `python3.14 -m pip ...` explicitamente (veja abaixo).
 
-## Installation
+## Instalação
 
-This project can be installed with [uv](https://docs.astral.sh/uv/), `pip`, or `pipx`. Pick whichever fits your workflow.
+Dá para instalar este projeto com [uv](https://docs.astral.sh/uv/), `pip` ou `pipx`. Escolha o que combina com seu fluxo de trabalho.
 
-### With uv (recommended by the project)
+### Com uv (recomendado pelo projeto)
 
-Install `uv` first if you don't already have it. Then, from a checkout of the repository:
+Instale o `uv` primeiro, caso ainda não tenha. Depois, a partir de um checkout do repositório:
 
 ```sh
 uv sync
 uv pip install -e .
 ```
 
-This installs the `pck` entry point into your uv-managed environment. To make it available globally, either add the environment's `bin` directory to your `PATH` or install as a tool:
+Isso instala o entry point `pck` no ambiente gerenciado pelo uv. Para deixá-lo disponível globalmente, adicione o diretório `bin` desse ambiente ao seu `PATH` ou instale como ferramenta:
 
 ```sh
 uv tool install .
 ```
 
-`uv tool install` puts the `pck` executable in `~/.local/bin` (by default). Make sure that directory is on your `PATH`:
+O `uv tool install` coloca o executável `pck` em `~/.local/bin` (por padrão). Confira se esse diretório está no seu `PATH`:
 
 ```sh
-# add to ~/.bashrc or ~/.zshrc
+# adicione ao ~/.bashrc ou ~/.zshrc
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-### With pip
+### Com pip
 
-From a checkout of the repository:
+A partir de um checkout do repositório:
 
 ```sh
-# user install (no root, no venv) — installs into ~/.local/bin
+# instalação de usuário (sem root, sem venv): vai para ~/.local/bin
 python -m pip install --user .
 
-# or into the active virtualenv
+# ou dentro do virtualenv ativo
 python -m pip install .
 ```
 
-`pip install --user` places `pck` in `~/.local/bin`. If `pck` isn't found afterwards, add that directory to your `PATH`:
+O `pip install --user` coloca o `pck` em `~/.local/bin`. Se o `pck` não for encontrado depois, adicione esse diretório ao seu `PATH`:
 
 ```sh
-# add to ~/.bashrc or ~/.zshrc
+# adicione ao ~/.bashrc ou ~/.zshrc
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-### With pipx
+### Com pipx
 
-[pipx](https://pipx.pypa.io/) installs CLI tools into isolated environments and exposes them on your `PATH` (also via `~/.local/bin`):
+O [pipx](https://pipx.pypa.io/) instala ferramentas de CLI em ambientes isolados e as expõe no seu `PATH` (também via `~/.local/bin`):
 
 ```sh
 pipx install .
 ```
 
-## Setup
+## Configuração
 
-Create your commands file and wire up the shell integration.
+Crie seu arquivo de comandos e configure a integração com o shell.
 
-### 1. Create the commands file
+### 1. Crie o arquivo de comandos
 
 ```sh
 pck --create
 ```
 
-This writes an empty document to `~/.config/pick/commands.json`.
+Isso grava um documento vazio em `~/.config/pick/commands.json`.
 
-### 2. Add some commands
+### 2. Adicione alguns comandos
 
-Edit the file and add entries like so:
+Edite o arquivo e inclua entradas assim:
 
 ```json
 {
@@ -99,87 +99,87 @@ Edit the file and add entries like so:
 }
 ```
 
-Only `command` is required; `tags` is optional.
+Só o campo `command` é obrigatório; `tags` é opcional.
 
-### 3. Install shell integration
+### 3. Instale a integração com o shell
 
-Print the snippet for your shell and append it manually:
+Imprima o trecho correspondente ao seu shell e anexe manualmente:
 
 ```sh
 pck --setup
 ```
 
-Or let `pick` append it to your rc file automatically:
+Ou deixe o `pick` anexar ao seu rc file automaticamente:
 
 ```sh
 pck --setup --install
 ```
 
-Auto-install is supported for `bash`, `zsh`, `fish`, and `powershell`. For other shells, `pck --setup` prints the bash snippet to adapt manually.
+A instalação automática funciona para `bash`, `zsh`, `fish` e `powershell`. Para outros shells, o `pck --setup` imprime o trecho de bash para você adaptar.
 
-The integration binds the picker to **`Alt+P`** (`\ep` in bash, `^[p` in zsh), which opens `fzf` and inserts your selection at the cursor.
+A integração associa o seletor a **`Alt+P`** (`\ep` no bash, `^[p` no zsh), que abre o `fzf` e insere a seleção no cursor.
 
-## Usage
+## Uso
 
-With the shell integration active, press `Alt+P` at any prompt:
+Com a integração ativa, aperte `Alt+P` em qualquer prompt:
 
 ```
 $ » 
 ```
 
-Pick a command, and it appears inline:
+Escolha um comando e ele aparece inline:
 
 ```
 $ git rebase -i HEAD~3
 ```
 
-You can also drive the picker directly. Running `pck` with no flags opens the picker and prints the selected command to stdout (this is what the shell integration uses under the hood):
+Você também pode abrir o seletor diretamente. Rodar `pck` sem flags abre o seletor e imprime o comando escolhido no stdout (é isso que a integração com o shell usa por baixo dos panos):
 
 ```sh
-# Open the picker and print the selection to stdout
+# Abre o seletor e imprime a seleção no stdout
 pck
 ```
 
-### Commands
+### Comandos
 
-| Flag        | Description                                                   |
+| Flag        | Descrição                                                     |
 | ----------- | ------------------------------------------------------------- |
-| *(none)*    | Open the picker and print the selected command to stdout      |
-| `--create`  | Create an empty `commands.json` (errors if it already exists) |
-| `--setup`   | Print the shell integration snippet                           |
-| `--install` | With `--setup`, append the snippet to your rc file            |
+| *(nenhuma)* | Abre o seletor e imprime o comando escolhido no stdout        |
+| `--create`  | Cria um `commands.json` vazio (dá erro se já existir)         |
+| `--setup`   | Imprime o trecho de integração com o shell                    |
+| `--install` | Junto com `--setup`, anexa o trecho ao seu rc file            |
 
-## How it works
+## Como funciona
 
-`pick` is intentionally small:
+O `pick` é pequeno de propósito:
 
-- **`data.py`** loads and validates `commands.json` (the source of truth for what you can pick)
-- **`stats.py`** tracks a per-command `run_count` in `stats.json`, written atomically via a temp file
-- **`fzf.py`** formats entries and shells out to `fzf`, returning the chosen command
-- **`output.py`** writes the selected command to stdout, which the shell integration splices into the readline buffer
-- **`setup.py`** generates and optionally installs the bash/zsh/fish/powershell snippets
-- **`cli.py`** ties it all together behind the `pck` entry point
+- **`data.py`** carrega e valida o `commands.json` (a fonte da verdade do que você pode escolher)
+- **`stats.py`** registra um `run_count` por comando em `stats.json`, gravado de forma atômica via arquivo temporário
+- **`fzf.py`** formata as entradas e chama o `fzf`, devolvendo o comando escolhido
+- **`output.py`** escreve o comando selecionado no stdout, que a integração com o shell insere no buffer do readline
+- **`setup.py`** gera e, se pedido, instala os trechos para bash/zsh/fish/powershell
+- **`cli.py`** amarra tudo atrás do entry point `pck`
 
-Commands are sorted by usage count before being handed to `fzf`, so muscle-memory favorites stay near the top.
+Os comandos são ordenados por contagem de uso antes de irem para o `fzf`, então seus favoritos de muscle memory ficam perto do topo.
 
-### Files
+### Arquivos
 
-| Path                           | Purpose                  |
-| ------------------------------ | ------------------------ |
-| `~/.config/pick/commands.json` | Your curated commands    |
-| `~/.config/pick/stats.json`    | Per-command usage counts |
+| Caminho                        | Propósito                        |
+| ------------------------------ | -------------------------------- |
+| `~/.config/pick/commands.json` | Seus comandos organizados        |
+| `~/.config/pick/stats.json`    | Contagens de uso por comando     |
 
-## Development
+## Desenvolvimento
 
 ```sh
-# Install the project and its dev environment
+# Instala o projeto e o ambiente de dev
 uv sync
 
-# Run the CLI from source
+# Roda a CLI a partir do código-fonte
 uv run pck --help
 
-# Run as a module
+# Roda como módulo
 uv run python -m pick --help
 ```
 
-To add a feature, edit the relevant module under `src/pick/` — the pieces are deliberately decoupled so each can be tested in isolation.
+Para adicionar um recurso, edite o módulo relevante em `src/pick/`. As peças são deliberadamente desacopladas para que cada uma possa ser testada isoladamente.
